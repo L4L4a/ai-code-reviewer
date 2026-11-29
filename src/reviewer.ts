@@ -2,9 +2,17 @@ import Groq from 'groq-sdk'
 import { ReviewResult } from './types'
 import { FileDiff, formatDiffForReview } from './parser'
 
-const client = new Groq({
-  apiKey: process.env.GROQ_API_KEY
-})
+// Lazily create the Groq client inside reviewDiff, not at import time.
+// Otherwise the server crashes on startup before dotenv has loaded .env.
+let client: Groq | null = null
+function getGroqClient(): Groq {
+  if (!client) {
+    client = new Groq({
+      apiKey: process.env.GROQ_API_KEY
+    })
+  }
+  return client
+}
 
 const SYSTEM_PROMPT = `You are an expert code reviewer.
 When given a code diff, analyze it and respond with ONLY a JSON object in this exact format:
@@ -25,8 +33,8 @@ Do not include any text outside the JSON object. No markdown, no explanation, ju
 export async function reviewDiff(diffs: FileDiff[]): Promise<ReviewResult> {
   const formattedDiff = formatDiffForReview(diffs)
 
-  const completion = await client.chat.completions.create({
-    model: 'llama-3.3-70b-versatile',
+  const completion = await getGroqClient().chat.completions.create({
+    model: 'openai/gpt-oss-120b', // llama-3.3-70b-versatile was retired by Groq for free/dev tier on 2026-08-16; gpt-oss-120b is Groq's recommended replacement
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },
       { role: 'user', content: `Please review these code changes:\n\n${formattedDiff}` }

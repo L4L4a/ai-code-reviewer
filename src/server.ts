@@ -1,12 +1,10 @@
+import 'dotenv/config'
 import express from 'express'
 import crypto from 'crypto'
-import dotenv from 'dotenv'
 import { getPullRequestDiff, postReview } from './github'
 import { parseDiff } from './parser'
 import { reviewDiff } from './reviewer'
 import { WebhookPayload } from './types'
-
-dotenv.config()
 
 const app = express()
 const PORT = process.env.PORT || 3000
