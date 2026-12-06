@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Code Reviewer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>AI Code Reviewer</h1>
+    <p class="sub">Paste a diff or a GitHub PR link and get an instant AI review.</p>
+
+    <div class="tabs">
+      <button class="tab active" data-mode="pr">PR URL</button>
+      <button class="tab" data-mode="diff">Paste diff</button>
+    </div>
+
+    <input id="prUrl" type="text" placeholder="https://github.com/owner/repo/pull/123">
+    <textarea id="diff" class="hidden" rows="12" placeholder="Paste the output of git diff here..."></textarea>
+
+    <button id="go">Review</button>
+    <div id="status"></div>
+    <div id="result"></div>
+
+    <section id="historySection" class="hidden">
+      <h2>History</h2>
+      <ul id="history"></ul>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
